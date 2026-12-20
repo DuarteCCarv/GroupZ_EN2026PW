@@ -1,0 +1,147 @@
+---
+title: "Untitled"
+format: html
+editor: visual
+---
+
+```{r}
+library(readxl)
+caes<- read_excel("Dados dos cães final.xlsx")
+View(caes)
+caes$`C/E` <- factor(caes$`C/E`, levels = c("E", "C"))
+caes$Cão<-as.factor(caes$Cão)
+caes$Recompensa<-as.factor(caes$Recompensa)
+caes$Mão<-as.factor(caes$Mão)
+str(caes)
+```
+
+###models###
+
+```{r}
+g1<-glm(`Tempo(s)`~.,data=caes,family=Gamma (link = "inverse"))
+summary(g1)
+g2<-glm(`Tempo(s)`~Cão+Recompensa+`C/E`,data=caes,family=Gamma (link = "inverse"))
+summary(g2)
+AIC(g1,g2)
+```
+
+###emmeans do modelo###
+
+```{r}
+library(emmeans)
+test(contrast(emmeans(g2, ~ Recompensa, type = "response"), method = "eff"))
+test(contrast(emmeans(g2, ~ Cão, type = "response"), method = "eff"))
+```
+
+###Graficos###
+
+```{r}
+library(ggplot2)
+library(patchwork)
+ggplot(caes, aes(x = `Tempo(s)`, fill = `C/E`)) +
+  geom_density(alpha = 0.4) +
+  labs(
+    x = "Tempo de decisão (s)",
+    y = "Densidade",
+    fill = "Resultado"
+  ) +
+  theme_minimal()
+
+ggplot(caes, aes(x = Recompensa, y = `Tempo(s)`, fill = Recompensa)) +
+  geom_boxplot() +
+  labs(
+    x = "Recompensa",
+    y = "Tempo de decisão (s)"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_blank(),
+    axis.ticks.x = element_blank()
+  )
+
+lm1 <- lm(`Tempo(s)` ~ `Peso(g)`, data = caes)
+
+summary(lm1)
+
+ggplot(caes, aes(x = `Peso(g)`, y = `Tempo(s)`)) +
+  geom_point(alpha = 0.6) +
+  geom_smooth(method = "lm", se = TRUE, color = "black") +
+  labs(
+    x = "Peso da Recompensa (g)",
+    y = "Tempo de decisão (s)"
+  ) +
+  theme_minimal()
+
+hist(caes$`Tempo(s)`,
+     xlab="Tempo(s)",
+     main="Histograma do Tempo de decisão",
+     col="lightblue",
+     lwd=2)
+```
+
+```{r}
+library(ggplot2)
+library(patchwork)
+
+
+p1 <- ggplot(caes, aes(x = `Tempo(s)`, fill = `C/E`)) +
+  geom_density(alpha = 0.4) +
+  labs(
+    x = "Tempo de decisão (s)",
+    y = "Densidade",
+    fill = "Resultado"
+  ) +
+  theme_minimal()
+
+p2 <- ggplot(caes, aes(x = Recompensa, y = `Tempo(s)`, fill = Recompensa)) +
+  geom_boxplot() +
+  labs(
+    x = "Recompensa",
+    y = "Tempo de decisão (s)"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_blank(),
+    axis.ticks.x = element_blank(),
+    legend.position = "none"
+  )
+
+p3 <- ggplot(caes, aes(x = `Peso(g)`, y = `Tempo(s)`)) +
+  geom_point(alpha = 0.6) +
+  geom_smooth(method = "lm", se = TRUE, color = "black") +
+  labs(
+    x = "Peso da recompensa (g)",
+    y = "Tempo de decisão (s)"
+  ) +
+  theme_minimal()
+
+p4 <- ggplot(caes, aes(x = `Tempo(s)`)) +
+  geom_histogram(
+    fill = "lightblue",
+    color = "black",
+    bins = 30
+  ) +
+  labs(
+    x = "Tempo de decisão (s)",
+    y = "Frequência"
+  ) +
+  theme_minimal()
+
+graficos <- (p1 | p2) /
+  (p3 | p4) +
+  plot_annotation(
+    title = "Análise do tempo de decisão",
+    tag_levels = "A"
+  )
+
+graficos
+
+ggsave(
+  "graficos_analise.png",
+  plot = graficos,
+  width = 16,
+  height = 11,
+  units = "cm",
+  dpi = 300
+)
+```

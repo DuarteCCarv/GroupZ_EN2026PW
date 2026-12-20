@@ -1,0 +1,252 @@
+---
+title: 'Practical work: formulate an ecological question and collect the data to answr it'
+subtitle: "Provide a small subtitle topic specific, e.g. exploring drivers of insect abundance"
+author: "Provide your group name here as in Group XX: Name 1, Name 2 and Name 3"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+toc: true
+number-sections: true
+colorlinks: true
+format:
+  html: 
+    code-fold: true
+    html-math-method: katex
+    self-contained: true
+  pdf: 
+    geometry: 
+      - top=30mm
+      - left=20mm
+  docx: default
+editor: visual
+csl: mee.csl
+bibliography: ENrefs.bib
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Introduction (3/20)
+
+Tomadas de decisões são fatores importantes na vida e no comportamento dos animais, uma vez que permite aos indivíduos selecionar entre várias alternativas, reagindo aos estímulos que os rodeiam. Nos cães, este procedimento pode ser afetado por vários fatores, nomeadamente pelas características do alimento apresentado e pela sua quantidade, que quando não estando visíveis podem ser analisados olfativamente.
+
+Recompensas são um estímulo muito usado em estudos comportamentais em cães bem como no seu treinamento, devido à capacidade de motivar o animal. Diferentes tipos de alimentos, tal como diferentes pesos desses mesmos alimentos, podem desencadear respostas distintas à mesma tarefa, podendo também influenciar o tempo que o animal necessita para tomar uma decisão.
+
+Neste contexto, este trabalho pretende determinar os efeitos de diferentes recompensas com pesos variáveis no tempo de decisão dos nossos cães, durante uma  tarefa de escolha entre duas mãos, uma contendo uma recompensa e a outra estando vazia, e se os mesmos acertaram ou não na escolha da mão com a recompensa.
+
+## Some tips
+
+These papers here might provide help and guidance for your task.
+
+- @Baillie2022 - how to start looking at the data
+
+- @Popovic2024 - overarching principles for reliable statistical ecology
+
+- @Zuur2009 - how to explore data before proper analysis
+
+- @Zuur2016 - how to report results from a regression analysis
+
+- @Broman2017 - how to organize data for further analysis
+
+These papers also provide a way for me to show you hot to have automatic references in this report. For that to happen, all the work you cite must be included in the file `ENrefs.bib`, in the bibtext format. This file as well as a formatting file `mee.cls` must be in the same folder as the quarto `.qmd` file. If you do not have a reference manager that handles `.bib` format, this is the time to get one. JABREF <https://www.jabref.org/>is a free reliable option.
+
+## The question (1/20)
+
+*Como é que o tipo de recompensa e o seu peso influenciam o tempo de decisão e o desempenho dos nossos cães numa escolha entre duas mãos?​*
+
+## The data (1/20)
+
+*Provide the file names you handed in*
+
+- the data .xlsx: Dados dos cães final.xlsx
+- the metadata .txt: GroupZ_EN2026PW_Metadata.txt
+- this report compiled as a .pdf (preferred): GroupZ_EN2026PW.pdf
+
+The data and all the files, including all the code, used for this project should be hosted in a github repository. This should be created under any user (if one of you has an account,m use it, if not, one of you must create one) and then in a repository named `Group*_EN2026PW.txt` where the "\*" is replaced by your moodle based group name.
+
+- Y response (continuous): Tempo(s), tempo de decisão, em segundos, medido desde o momento em que ambas as mãos foram apresentadas ao cão até ele fazer a sua escolha
+
+- X1 explanatory (binary): Mão, mão que contem cada recompensa (esquerda ou direita), escolhida aleatoriamente em cada ensaio.
+
+- X2 explanatory (categorical): Recompensa, tipo de recompensa utilizado, apresenta quatro categorias (Pão, Biscoito, Ração e Fruta)
+
+- X3 explanatory (continuous): Peso(g), peso de cada recompensa utilizada em gramas, entre 2g a 6g
+
+- X4 explanatory (categorical): Cão, identidade de cada um dos quatro cães utilizados (1, 2, 3 e 4)
+
+- X5 explanatory (binary): C/E, resuldado da escolha do animal, certo ou errado
+
+*describe in the same format any additional variables you might have collected*
+
+# Methods (3/20)
+
+A experiência foi realizada com quatro cães: um pertencente ao Duarte, a viver em Lisboa, e três pertencentes ao Filipe, a viver no Barreiro. Os dados foram recolhidos a 11/11/2026, 12/11/2026, 20/11/2026, 21/11/2026 e a 29/11/2026. Antes da recolha de dados, foram realizados testes-piloto para que os cães se familiarizassem com a tarefa e a sua performance não fosse afetada, procurámos acostumar o animal até ele se encontrar no platô de aprendizagem.
+
+Cada cão foi testado com quatro tipos de recompensa (pão, bolacha, ração e fruta). Foram realizados dez ensaios por tipo de recompensa, realizando 40 ensaios por cão, 160 ensaios no total. O peso das recompensas foi previamente registrado, variando dentro de cada recompensa entre 2g a 6g. O operador foi sempre o dono do cão para não introduzir variabilidade.
+
+Antes de cada ensaio, o operador posicionou-se a 2 m do cão, para evitar o enviesamento da decisão. A recompensa foi então colocada numa mão previamente selecionada de forma aleatória por um coin flip, onde foi apresentada ao cão simultaneamente com a outra mão. Registámos o tempo até ao cão demonstrar ter escolhido uma mão, lambendo-a sucessivamente ou colocando nela a sua pata. A cronometragem do tempo de decisão (em segundos) teve início a partir do momento em que as mão foram apresentadas pelo operador, sendo também registados os acertos e erros do animal. Esses ensaios foram realizados enquanto o animal não apresentava sinais de fatiga, onde nesse caso havia uma pausa de duas horas antes do recomeço das atividades.
+
+## Read the data in (1/20)
+
+```{r}
+library(readxl)
+caes<- read_excel("Dados dos cães final.xlsx")
+View(caes)
+caes$`C/E` <- factor(caes$`C/E`, levels = c("E", "C"))
+caes$Cão<-as.factor(caes$Cão)
+caes$Recompensa<-as.factor(caes$Recompensa)
+caes$Mão<-as.factor(caes$Mão)
+str(caes)
+```
+
+# Exploratory Data Analysis (4/20)
+
+```{r}
+library(ggplot2)
+library(ggpubr)
+library(patchwork)
+library(emmeans)
+```
+
+```{r}
+ggplot(caes, aes(x = `Tempo(s)`, fill = `C/E`)) +
+  geom_density(alpha = 0.4) +
+  labs(
+    x = "Tempo de decisão (s)",
+    y = "Densidade",
+    fill = "Resultado"
+  ) +
+  theme_minimal()
+```
+
+X5\~Y
+
+Este gráfico representa a densidade relativa de acertos a azul e de erros a vermelho dos nossos cães ao longo do tempo de decisão (s), com ele podemos ver que os cães tendem a acertar mais na tarefa quando demoram mais tempo a tomar as suas decisões.
+
+```{r}
+ggplot(caes, aes(x = Recompensa, y = `Tempo(s)`, fill = Recompensa)) +
+  geom_boxplot() +
+  labs(
+    x = "Recompensa",
+    y = "Tempo de decisão (s)"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_blank(),
+    axis.ticks.x = element_blank()
+  )
+```
+
+Y\~X2
+
+A representação do tempo de decisão (s) em função do tipo de recompensa, através de um boxplot, permite observar que o biscoito, a fruta e o pão apresentam distribuições de tempos de decisão relativamente semelhantes. Por outro lado, a ração parece apresentar tempos de decisão mais elevados em comparação com as restantes recompensas, podendo indicar que este tipo de alimento está associado a um maior tempo necessário para os cães tomarem uma decisão.
+
+```{r}
+ggplot(caes, aes(x = `Peso(g)`, y = `Tempo(s)`)) +
+  geom_point(alpha = 0.6) +
+  geom_smooth(method = "lm", se = TRUE, color = "black") +
+  stat_regline_equation(
+    aes(label = after_stat(eq.label)),
+    formula = y ~ x,
+    label.x.npc = 0.75,
+    label.y.npc = 0.95,
+    size = 5
+  ) +
+  labs(
+    x = "Peso da recompensa (g)",
+    y = "Tempo de decisão (s)"
+  ) +
+  theme_minimal()
+```
+
+Y\~X3
+
+O gráfico do tempo de decisão (s) em função do peso da recompensa (g) apresenta uma reta de regressão linear com um declive de 0,027. O peso da recompensa aparenta não ter uma influência significativa sobre o tempo de decisão dos nossos cães, uma vez que o declive é muito próximo de zero. Isto sugere que variações no peso da recompensa estão associadas a alterações muito reduzidas no tempo de decisão.
+
+```{r}
+hist(caes$`Tempo(s)`,
+     xlab="Tempo(s)",
+     main="Histograma do Tempo de decisão",
+     col="lightblue",
+     lwd=2)
+```
+
+Histograma de Y
+
+Este histograma permite-nos visualizar a distribuição dos dados da nossa variável resposta. Através da sua análise, observamos que a variável Tempo(s) não apresenta uma distribuição normal e que todos os seus valores são superiores a zero. Estas características tornam a distribuição Gamma uma opção adequada para o estudo desta variável, através de um generalized linear model (GLM).
+
+```{r}
+g1<-glm(`Tempo(s)`~.,data=caes,family=Gamma (link = "inverse"))
+summary(g1)
+```
+
+Modelo Gamma 1
+
+Olhando para os resultados deste GLM de um modelo Gamma com todas a variáveis, confirmamos que a variável Peso(g) (X3) não apresenta diferenças significativas em relação ao tempo de decisão no nosso modelo, para além disso mostra que a nossa variável C/E (X5) é significativa, tendo a sua categoria C declive negativo. As variáveis Cão (X4) e Recompensa (X2) apresentam significância, porém, como algumas das suas categorias estão dentro do nosso intercept, no caso Cão 1 e Biscoito temos de estudar as suas significâncias com outro método. A variável Mão (X1) também não apresentou significância a um nível de 0.05.
+
+```{r}
+g2<-glm(`Tempo(s)`~Cão+Recompensa+`C/E`,data=caes,family=Gamma (link = "inverse"))
+summary(g2)
+```
+
+Modelo Gamma 2
+
+Depois do nosso primeiro GLM da família Gamma, criamos um segundo que apresenta apenas as variáveis com significância, para determinar qual dos modelos é o mais adequado para os nossos dados, utilizando-o para ver as significâncias das categorias das variáveis Cão (X4) e Recompensa (X2).
+
+```{r}
+AIC(g1,g2)
+```
+
+AIC
+
+Em cima temos os AIC scores dos nossos dois modelos, como o modelo Gamma 2 tem um menor valor (570.3466) é o modelo que iremos utilizar, é o que representa melhor os nossos dados.
+
+```{r}
+test(contrast(emmeans(g2, ~ Recompensa, type = "response"), method = "eff"))
+test(contrast(emmeans(g2, ~ Cão, type = "response"), method = "eff"))
+```
+
+Emmeans do GLM Gamma 2
+
+De modo a observar todas as categorias da variável Cão (X4) e Recompensa (X2) foi usada a função emmeans. Esta compara cada categoria de uma variável com a média da mesma. Em primeiro, no emmeans da variável Recompensa (X2) observamos que continuar a fruta apresenta significância em relação à média ,tendo um declive negativo,e a recompensa pão, ao contrário de ambos os nossos modelos, apresenta diferenças significativas em relação à média, com um declive positivo. Em baixo, no emmeans da variável Cão (X4) observamos que apenas o Cão 1 não apresenta diferenças significativas em relação à média, tendo o Cão 4 o menor declive (-0.09451) e o Cão 2 o declive mais alto (0.13307).
+
+# Discussion (4/20)
+
+Observando os resultados obtidos, o Peso (g) (X3) não tem significância sobre o tempo de decisão, confirmando o gráfico Y\~X3, podendo isto estar relacionado com o baixo range de pesos que utilizamos (entre 2g e 6g), não sendo nenhuma diferença detectada pelo cão.
+
+ Em relação à variável C/E (X5) podemos observar que como a categoria Certo apresenta um declive negativo, os nossos cães acertaram nas suas escolhas mais frequentemente quanto maior foi o tempo de decisão, confirmando a relação do gráfico X5\~Y, isto pode ter ocorrido pois para terem uma maior certeza da escolha correta, demoraram mais tempo, utilizando mais os seus sentidos, como o olfato.
+
+Para além disto podemos observar significância em relação à média na recompensa fruta e pão, os dados mostram-nos que a fruta, como tem declive negativo leva mais tempo a ser escolhida, e o pão como tem declive positivo leva menos tempo a ser escolhido, algo inesperado, pois esperávamos que recompensas como a ração e o biscoito, que os cães estariam naturalmente mais familiarizados, fossem significativas para o nosso modelo, demorando menos tempo na sua seleção.
+
+Por fim podemos ver que as categorias  Cão 2, Cão 3 e Cão 4 apresentam significância muito elevada em relação à média, não seguindo um padrão detectável, como podemos ver com o Cão 4, como o seu declive era o mais negativo foi o que demorou mais tempo a responder, e por sua vez o Cão 2, como teve o declive mais positivo foi o que demorou menos tempo a responder. Para além disso o Cão 1 não foi significativo, esta heterogeneidade de resultados mostra-nos o quão dependente o tempo de escolha está de cada cão, tendo sido o Cão (X4) a variável mais significativa dos modelos. Esta elevada significância pode ocorrer devido às diferentes personalidades dos vários cães bem como os seus atributos individuais e backgrounds.
+
+## Answering the question (1/20)
+
+Relativamente à nossa pergunta, conseguimos perceber que o peso, pelo menos no intervalo que utilizamos, não afeta o tempo de decisão dos nossos cães, e que o tipo de recompensa, nomeadamente a fruta e o pão afetaram o tempo de decisão.
+
+Observamos ainda que a variável que mais afetou os nossos resultados foi o próprio cão, algo que a nossa pergunta inicial não esperava responder diretamente, apesar de sabermos que para além do nosso grupo amostral ser muito pequeno, apenas 4 cães, não apresentavam muita similaridade entre eles no requisito raça, background, processamento de informação, tempo de reação, entre outros.Vimos também que quanto mais tempo o cão demorou a realizar a sua escolha, mais ele a fazia corretamente.
+
+Concluindo, apenas duas recompensas afetaram o tempo de decisão, a fruta demorou mais tempo e o pão menos tempo, o peso não afetou o tempo de decisão dos nossos cães, e quanto mais tempo demoraram mais acertaram. Por fim, a variável que mais influenciou o estudo foi variável Cão (X4) que não estava prevista na pergunta inicial.
+
+## If repeating the work (1/20)
+
+Ao repetir este estudo alterava-mos algumas coisas, na amostra, primeiramente aumentava-mos a quantidade de cães no estudo, para poder fazer o estudo para uma população ou até uma espécie, e não apenas os nossos cães, acreditamos que ter cães mais similares reduz as diferenças entre resultados de cães diferentes, considerando melhor as suas diferenças individuais. Teríamos ainda em  consideração a hora de alimentação dos cães para que não estejam saciados e tenham menos vontade de participar na escolha entre as duas mãos.
+
+Na recolha de dados aumentaria-mos o intervalo de pesos, apesar do peso não ter mostrado uma influência no tempo de decisão neste trabalho, não significa que essa influência não exista de todo, mas sim para o intervalo que considerámos (entre 2g a 6g), uma maior intervalo ajudaria-nos a responder melhor a essa interação.
+
+Por fim, na análise de dados, compraríamos interações entre as nossas variáveis, como o cão e a recompensa, assim podendo descobrir preferências, no caso dos nossos indivíduos, mas também de uma população ou espécie, para além disso seria útil.
+
+# Data collection
+
+Não temos fotografias com todos os elementos do grupo em simultâneo, uma vez que a tarefa foi sempre realizada pelo dono do cão. Assim, optámos por dividir as tarefas entre os elementos do grupo, não sendo necessária a presença de todos durante a recolha de dados.
+
+![](images/clipboard-3610426329.png){width="335"}
+
+![](images/clipboard-2652496689.png){width="334"}
+
+![](images/clipboard-3981194480.png){width="334"}
+
+![](images/clipboard-1477839516.png){width="332"}
+
+# References (1/20)
+
+Bremhorst, A., Bütler, S., Würbel, H., & Riemer, S. (2018). Incentive motivation in pet dogs – Preference for constant vs varied food rewards. *Scientific Reports, 8*, Article 9756. [https://doi.org/10.1038/s41598-018-28079-5](https://doi.org/10.1038/s41598-018-28079-5?utm_source=chatgpt.com)

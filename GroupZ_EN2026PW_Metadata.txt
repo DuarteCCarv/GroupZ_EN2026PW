@@ -1,0 +1,13 @@
+Como é que o tipo de recompensa e o seu peso influenciam o tempo de decisão e o desempenho dos nossos cães numa escolha entre duas mãos?
+Estudar a influência do tipo de recompensa e do seu peso no tempo de decisão e no desempenho dos nossos cães, numa tarefa de escolha entre duas mãos, em que apenas uma contém alimento.
+Duarte Carvalho nº63427, Filipe Miguel Vales nº63458, Maria Dias nº64701
+Campo dos Mártires da Pátria, Barreiro
+11/11/2026, 12/11/2026, 20/11/2026, 21/11/2026, 29/11/2026
+Cão, Recompensa, Peso(g), Mão, C/E, Tempo(s)
+Identificar cada cão individualmente, 1, 2, 3 e 4
+Tipo de recompensa utilizada na tarefa, Pão, Biscoito, Ração e Fruta
+Peso em gramas de cada recompensa
+Mão onde se encontrava a recompensa, Esquerda e Direito
+Resultado da escolha do cão, certo ou errado, C e E
+Tempo que o cão demorou a tomar uma decisão em segundos
+160
